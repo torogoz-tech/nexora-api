@@ -1,7 +1,24 @@
 [
   {
+    "name": "nexora_knowledge_review_decide",
+    "description": "Decide an exact pending knowledge review as an authorized human leader. A project document is published only after approval. Personal MCP keys must explicitly carry approvals:grant; the actor must also hold that live grant and project authority.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "request_id": { "type": "string" },
+        "review_id": { "type": "string" },
+        "decision": { "type": "string", "enum": ["approved", "rejected"] },
+        "expected_revision": { "type": "integer", "minimum": 1 },
+        "reason": { "type": "string", "maxLength": 4000 }
+      },
+      "required": ["request_id", "review_id", "decision", "expected_revision"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true }
+  },
+  {
     "name": "nexora_knowledge_review_request",
-    "description": "Solicita aprobación humana de una versión exacta de conocimiento, sin workflows. No aprueba ni publica. Incluye requerimientos y funcionalidades.",
+    "description": "Solicita revisión de una versión exacta de conocimiento, sin workflows. No decide ni publica. Incluye requerimientos y funcionalidades.",
     "inputSchema": {
       "type": "object",
       "properties": {

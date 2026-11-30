@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2
+
+- Add the formal MCP knowledge-review decision tool for authorized human leaders, with idempotency and revision checks.
+- Allow writable personal MCP keys to delegate `approvals:grant` only when the actor currently holds it; other approval actions remain session-only.
+- Upgrade the shared job-store runtime to `0.4.1` for deduplicated query-line storage and runtime schema migration.
+- Update API release and OpenAPI metadata to `0.5.2`.
+
 ## 0.5.1
 
 - Include Git and its HTTPS transport in the API runtime image so repository operations and the production image preflight succeed.

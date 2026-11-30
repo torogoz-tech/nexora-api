@@ -49,7 +49,8 @@ impl PersonalMcpKeyPolicy {
             | Capability::TasksTransition
             | Capability::BacklogsWrite
             | Capability::DocumentsWrite
-            | Capability::DocumentsPublish => !read_only,
+            | Capability::DocumentsPublish
+            | Capability::ApprovalsGrant => !read_only,
             _ => false,
         }
     }
@@ -90,9 +91,9 @@ impl PersonalMcpKeyPolicy {
                         .is_none_or(|p| Some(p) == project)
             })
         };
-        // A personal key delegates the safe MCP surface, not a snapshot of grants.
-        // AuthContext and PlatformAuthority intersect this envelope with live grants
-        // on every request. Human-only approvals/administration stay excluded.
+        // A personal key delegates safe MCP capabilities, not a snapshot of grants.
+        // Approval delegation is additionally limited to live human-leader review
+        // decisions; other approval and administration actions remain session-only.
         let external = tx.query_opt("SELECT actor_id FROM actor_roles WHERE actor_id=$1 AND role IN ('user','supervisor')", &[&ctx.actor_id()]).map_err(PlatformStore::database_error)?.is_some();
         let capabilities = Capability::all()
             .into_iter()

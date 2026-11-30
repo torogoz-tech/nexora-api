@@ -54,16 +54,44 @@ impl KnowledgeReviewPolicy {
         ctx: &AuthContext,
         project: Option<&str>,
     ) -> Result<(), PlatformError> {
-        if ctx.method() != AuthMethod::Session || ctx.kind() != ActorKind::Human {
+        if ctx.kind() != ActorKind::Human
+            || !matches!(ctx.method(), AuthMethod::Session | AuthMethod::ApiKey)
+        {
+            return Err(PlatformError::Forbidden);
+        }
+        let role = tx
+            .query_opt(
+                "SELECT role,all_projects FROM actor_roles WHERE actor_id=$1 FOR SHARE",
+                &[&ctx.actor_id()],
+            )
+            .map_err(PlatformStore::database_error)?
+            .ok_or(PlatformError::Forbidden)?;
+        let role_name: String = role.get(0);
+        let all_projects: bool = role.get(1);
+        if !matches!(
+            role_name.as_str(),
+            "technical_lead" | "pmo" | "manager" | "super_admin"
+        ) {
             return Err(PlatformError::Forbidden);
         }
         if let Some(project) = project {
-            return crate::feature_governance_policy::FeatureGovernancePolicy::human(
-                tx, ctx, project,
-            );
+            PlatformAuthority::require(tx, ctx, Capability::ApprovalsGrant, Some(project))?;
+            PlatformAuthority::project(tx, project)?;
+            if !all_projects
+                && tx
+                    .query_opt(
+                        "SELECT project_id FROM member_role_projects WHERE actor_id=$1 AND project_id=$2 FOR SHARE",
+                        &[&ctx.actor_id(), &project],
+                    )
+                    .map_err(PlatformStore::database_error)?
+                    .is_none()
+            {
+                return Err(PlatformError::Forbidden);
+            }
+        } else {
+            PlatformAuthority::require(tx, ctx, Capability::OrganizationKnowledgeWrite, None)?;
+            PlatformAuthority::require(tx, ctx, Capability::ApprovalsGrant, None)?;
         }
-        PlatformAuthority::require(tx, ctx, Capability::OrganizationKnowledgeWrite, None)?;
-        tx.query_opt("SELECT actor_id FROM actor_roles WHERE actor_id=$1 AND role IN ('technical_lead','pmo','manager','super_admin') FOR SHARE",&[&ctx.actor_id()]).map_err(PlatformStore::database_error)?.ok_or(PlatformError::Forbidden)?;
         Ok(())
     }
     pub fn publication(
