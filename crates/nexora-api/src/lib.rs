@@ -327,6 +327,7 @@ mod mcp_developer_workflow_assign;
 mod mcp_developer_workflow_query;
 
 mod visible_task_handlers;
+mod visible_task_list_query;
 
 mod task_type_catalog_handlers;
 

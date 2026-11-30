@@ -9,6 +9,7 @@ impl VisibleTaskStore {
         store: &mut PlatformStore,
         ctx: &AuthContext,
         input: &VisibleTaskQuery,
+        exclude_completed: bool,
     ) -> Result<VisibleTaskPage, PlatformError> {
         if !(1..=100).contains(&input.limit)
             || [
@@ -57,6 +58,11 @@ impl VisibleTaskStore {
         let predicate = format!(
             "( (t.project_id=ANY($2) AND {visibility}) OR (t.project_id IS NULL AND {global}) ) AND NOT t.archived AND ($4::text IS NULL OR t.type_code=$4) AND ($5::text IS NULL OR t.workflow_id=$5) AND ($6::text IS NULL OR ($6='none' AND t.project_id IS NULL) OR t.project_id=$6) AND ($7::text IS NULL OR strpos(lower(t.title),lower($7))>0) AND ($8::text IS NULL OR ($8='none' AND t.assignee_id IS NULL) OR t.assignee_id=$8)"
         );
+        let predicate = if exclude_completed {
+            format!("{predicate} AND t.lifecycle<>'completed'")
+        } else {
+            predicate
+        };
         let predicate = if let Some(lifecycle) = input.lifecycle {
             format!("{predicate} AND t.lifecycle='{}'", lifecycle.as_str())
         } else {
