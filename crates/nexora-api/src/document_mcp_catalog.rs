@@ -9,7 +9,6 @@ impl DocumentMcpCatalog {
             serde_json::from_str(include_str!("../schemas/document_inputs.json"))
                 .expect("bundled document inputs");
         crate::mcp_schema_definitions::McpSchemaDefinitions::attach(&mut tools, &definitions);
-        tools.retain(|tool| tool["name"] != "nexora_document_publish");
         tools
     }
     pub fn supports(name: &str) -> bool {

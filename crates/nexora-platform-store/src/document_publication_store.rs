@@ -14,9 +14,6 @@ impl DocumentPublicationStore {
         id: &str,
         input: &ProjectDocumentPublish,
     ) -> Result<DocumentPublication, PlatformError> {
-        if ctx.method() != AuthMethod::Session || ctx.kind() != ActorKind::Human {
-            return Err(PlatformError::Forbidden);
-        }
         if input.expected_revision < 1 || input.expected_state_revision < 1 {
             return Err(PlatformError::Validation(
                 "expected document revisions must be positive",

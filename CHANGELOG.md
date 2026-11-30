@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4
+
+- Allow personal MCP credentials to publish document versions when the actor's current grants and the credential's project/capability scope authorize `documents:publish`.
+- Expose `nexora_document_publish` in MCP tool discovery; the API rechecks current actor grants, key scope, project access and document revisions on every call.
+- Update API release and OpenAPI metadata to `0.5.4`.
+
 ## 0.5.3
 
 - Resolve personal MCP key capabilities from the owner's current grants on every authentication, so role and permission changes take effect without reissuing credentials.
