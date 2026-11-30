@@ -2466,7 +2466,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nexora-api"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "amq-protocol-tcp",
  "axum",
@@ -2513,7 +2513,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-cli"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "clap",
  "nexora-core",
@@ -2541,7 +2541,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-corpus"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "nexora-core",
  "nexora-governance",
@@ -2557,8 +2557,8 @@ dependencies = [
 
 [[package]]
 name = "nexora-database-connections"
-version = "0.4.0"
-source = "git+https://github.com/torogoz-tech/nexora-job-store.git?tag=nexora-job-store-v0.4.0-final#c37cd3e2600edaf5281b9a1b78d3526fdde5b9de"
+version = "0.4.1"
+source = "git+https://github.com/torogoz-tech/nexora-job-store.git?tag=nexora-job-store-v0.4.1-final#60961d80965d78e7e0f115c8cd976a529dcf6caa"
 dependencies = [
  "nexora-core",
  "postgres",
@@ -2568,8 +2568,8 @@ dependencies = [
 
 [[package]]
 name = "nexora-git-policy"
-version = "0.4.0"
-source = "git+https://github.com/torogoz-tech/nexora-job-store.git?tag=nexora-job-store-v0.4.0-final#c37cd3e2600edaf5281b9a1b78d3526fdde5b9de"
+version = "0.4.1"
+source = "git+https://github.com/torogoz-tech/nexora-job-store.git?tag=nexora-job-store-v0.4.1-final#60961d80965d78e7e0f115c8cd976a529dcf6caa"
 dependencies = [
  "nexora-platform",
  "serde",
@@ -2579,7 +2579,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-governance"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "nexora-core",
  "nexora-graph",
@@ -2655,7 +2655,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-mcp"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "nexora-core",
  "nexora-graph",
@@ -2696,7 +2696,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-platform-store"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -2730,7 +2730,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-reasoning"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "base64 0.22.1",
  "clap",
@@ -2758,8 +2758,8 @@ dependencies = [
 
 [[package]]
 name = "nexora-runtime"
-version = "0.4.0"
-source = "git+https://github.com/torogoz-tech/nexora-job-store.git?tag=nexora-job-store-v0.4.0-final#c37cd3e2600edaf5281b9a1b78d3526fdde5b9de"
+version = "0.4.1"
+source = "git+https://github.com/torogoz-tech/nexora-job-store.git?tag=nexora-job-store-v0.4.1-final#60961d80965d78e7e0f115c8cd976a529dcf6caa"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -2810,8 +2810,8 @@ dependencies = [
 
 [[package]]
 name = "nexora-task-workflow"
-version = "0.4.0"
-source = "git+https://github.com/torogoz-tech/nexora-job-store.git?tag=nexora-job-store-v0.4.0-final#c37cd3e2600edaf5281b9a1b78d3526fdde5b9de"
+version = "0.4.1"
+source = "git+https://github.com/torogoz-tech/nexora-job-store.git?tag=nexora-job-store-v0.4.1-final#60961d80965d78e7e0f115c8cd976a529dcf6caa"
 dependencies = [
  "aes-gcm",
  "getrandom 0.3.4",

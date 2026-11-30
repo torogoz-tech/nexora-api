@@ -48,6 +48,31 @@ impl KnowledgeReviewMcpTools {
                     )
                     .await
             }
+            "nexora_knowledge_review_decide" => {
+                let key = text("request_id")?;
+                let id = text("review_id")?;
+                let reason = match args.get("reason") {
+                    None => "",
+                    Some(Value::String(value)) => value.as_str(),
+                    Some(_) => return Err((-32602, "reason must be a string")),
+                };
+                let input = serde_json::json!({
+                    "decision": text("decision")?,
+                    "expected_revision": args["expected_revision"].as_i64()
+                        .ok_or((-32602, "expected_revision required"))?,
+                    "reason": reason,
+                });
+                let canonical = serde_json::json!({"id":id,"input":input});
+                state
+                    .mutate(
+                        ctx,
+                        "knowledge.review.decide",
+                        key,
+                        canonical,
+                        move |store, context| store.decide_knowledge_review(context, &id, &input),
+                    )
+                    .await
+            }
             "nexora_products_list" => state.run(move |s| s.products(&ctx, true)).await,
             "nexora_knowledge_review_get" => {
                 let id = text("review_id")?;
