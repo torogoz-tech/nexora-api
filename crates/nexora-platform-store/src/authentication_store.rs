@@ -114,16 +114,14 @@ impl<'a> AuthenticationStore<'a> {
                 ))
             })
             .collect::<Result<Vec<_>, PlatformError>>()?;
-        if personal_mcp {
-            if let Some(scope) = &mut scope {
-                scope.capabilities = Capability::all()
-                    .into_iter()
-                    .filter(|capability| grants.iter().any(|grant| grant.capability == *capability))
-                    .collect();
-                scope.project_ids.clear();
-                scope.all_projects = true;
-                scope.installation = true;
-            }
+        if personal_mcp && let Some(scope) = &mut scope {
+            scope.capabilities = Capability::all()
+                .into_iter()
+                .filter(|capability| grants.iter().any(|grant| grant.capability == *capability))
+                .collect();
+            scope.project_ids.clear();
+            scope.all_projects = true;
+            scope.installation = true;
         }
         if let Some(scope) = &scope {
             scope.validate()?;
