@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Include Git and its HTTPS transport in the API runtime image so repository operations and the production image preflight succeed.
+- Bump the API release metadata and OpenAPI version to `0.5.1`.
+
 ## 0.5.0
 
 - Added an API task-list filter that excludes completed tasks before counts and pagination.

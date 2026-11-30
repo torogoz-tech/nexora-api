@@ -2466,7 +2466,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nexora-api"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "amq-protocol-tcp",
  "axum",
@@ -2513,7 +2513,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-cli"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "clap",
  "nexora-core",
@@ -2541,7 +2541,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-corpus"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "nexora-core",
  "nexora-governance",
@@ -2579,7 +2579,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-governance"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "nexora-core",
  "nexora-graph",
@@ -2655,7 +2655,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-mcp"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "nexora-core",
  "nexora-graph",
@@ -2696,7 +2696,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-platform-store"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -2730,7 +2730,7 @@ dependencies = [
 
 [[package]]
 name = "nexora-reasoning"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "clap",
