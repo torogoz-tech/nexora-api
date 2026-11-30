@@ -52,11 +52,11 @@ The notification worker is built and released independently from this repository
 
 ## Release boundary
 
-This repository is version `0.4.0`, under the ecosystem policy documented in the common Nexora repository. The engine's support is profile- and fixture-specific. A graph enum, schema capability, or API route is not by itself evidence of complete support for every possible source construct. The repository documents those boundaries deliberately.
+This repository is version `0.5.0`, under the ecosystem policy documented in the common Nexora repository. The engine's support is profile- and fixture-specific. A graph enum, schema capability, or API route is not by itself evidence of complete support for every possible source construct. The repository documents those boundaries deliberately.
 
 ## Container build
 
-The API image is assembled from a precompiled release artifact. The runtime container receives the `0.4.0` release binary and does not compile Rust in the runtime image.
+The API image is assembled from a precompiled release artifact. The runtime container receives the `0.5.0` release binary and does not compile Rust in the runtime image.
 
 The build and runtime use Ubuntu 24.04 to keep the GNU C library compatible. Git and its HTTPS transport are included for repository operations. The 0.4.0 component rollout gives API, MCP, and each worker an independently built image and repository; its cutover is tracked in [the component architecture](docs/architecture/components-0.4.0.md).
 
@@ -64,7 +64,7 @@ For a local build, compile the binary and provide its directory as the named Bui
 
 ```bash
 cargo build --release --locked -p nexora-api
-docker build --build-context api-artifact=target/release -t nexora-api:0.4.0 .
+docker build --build-context api-artifact=target/release -t nexora-api:0.5.0 .
 ```
 
 ## License

@@ -6,7 +6,14 @@ impl PlatformStore {
         ctx: &AuthContext,
         input: &VisibleTaskQuery,
     ) -> Result<VisibleTaskPage, PlatformError> {
-        crate::visible_task_store::VisibleTaskStore::page(self, ctx, input)
+        crate::visible_task_store::VisibleTaskStore::page(self, ctx, input, false)
+    }
+    pub fn visible_tasks_excluding_completed(
+        &mut self,
+        ctx: &AuthContext,
+        input: &VisibleTaskQuery,
+    ) -> Result<VisibleTaskPage, PlatformError> {
+        crate::visible_task_store::VisibleTaskStore::page(self, ctx, input, true)
     }
     pub fn visible_task_types(
         &mut self,

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Added an API task-list filter that excludes completed tasks before counts and pagination.
+- Updated API release and OpenAPI metadata to `0.5.0`.
+
 ## 0.4.0
 
 - Move snapshot, graph, query, cache, and knowledge runtime persistence behind the versioned `nexora-runtime` package in `nexora-job-store`.
