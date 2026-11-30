@@ -81,9 +81,9 @@ impl<'a> AuthenticationStore<'a> {
         id: &str,
     ) -> Result<AuthContext, PlatformError> {
         let query = if method == AuthMethod::ApiKey {
-            "SELECT a.id,a.kind,k.scope FROM api_keys k JOIN actors a ON a.id=k.actor_id WHERE k.id=$1 AND a.active AND k.revoked_at IS NULL AND (k.expires_at IS NULL OR k.expires_at>now())"
+            "SELECT a.id,a.kind,k.scope,k.personal_mcp FROM api_keys k JOIN actors a ON a.id=k.actor_id WHERE k.id=$1 AND a.active AND k.revoked_at IS NULL AND (k.expires_at IS NULL OR k.expires_at>now())"
         } else {
-            "SELECT a.id,a.kind,NULL::jsonb FROM sessions s JOIN actors a ON a.id=s.actor_id JOIN users u ON u.actor_id=a.id WHERE s.access_stage='ready' AND s.id=$1 AND a.active AND a.kind='human' AND s.revoked_at IS NULL AND s.expires_at>now() AND s.absolute_expires_at>now()"
+            "SELECT a.id,a.kind,NULL::jsonb,false FROM sessions s JOIN actors a ON a.id=s.actor_id JOIN users u ON u.actor_id=a.id WHERE s.access_stage='ready' AND s.id=$1 AND a.active AND a.kind='human' AND s.revoked_at IS NULL AND s.expires_at>now() AND s.absolute_expires_at>now()"
         };
         let row = self
             .store
@@ -93,13 +93,11 @@ impl<'a> AuthenticationStore<'a> {
             .ok_or(PlatformError::Unauthorized)?;
         let actor: String = row.get(0);
         let kind: ActorKind = PlatformStore::decode(Value::String(row.get(1)))?;
-        let scope = row
+        let personal_mcp: bool = row.get(3);
+        let mut scope = row
             .get::<_, Option<Value>>(2)
             .map(PlatformStore::decode::<KeyScope>)
             .transpose()?;
-        if let Some(scope) = &scope {
-            scope.validate()?;
-        }
         let grants = self
             .store
             .client
@@ -116,6 +114,20 @@ impl<'a> AuthenticationStore<'a> {
                 ))
             })
             .collect::<Result<Vec<_>, PlatformError>>()?;
+        if personal_mcp {
+            if let Some(scope) = &mut scope {
+                scope.capabilities = Capability::all()
+                    .into_iter()
+                    .filter(|capability| grants.iter().any(|grant| grant.capability == *capability))
+                    .collect();
+                scope.project_ids.clear();
+                scope.all_projects = true;
+                scope.installation = true;
+            }
+        }
+        if let Some(scope) = &scope {
+            scope.validate()?;
+        }
         Ok(AuthContext::new(
             actor,
             kind,
