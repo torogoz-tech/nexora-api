@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3
+
+- Resolve personal MCP key capabilities from the owner's current grants on every authentication, so role and permission changes take effect without reissuing credentials.
+- Update API release and OpenAPI metadata to `0.5.3`.
+
 ## 0.5.2
 
 - Add the formal MCP knowledge-review decision tool for authorized human leaders, with idempotency and revision checks.
