@@ -1,6 +1,17 @@
 use crate::document_mcp_catalog::DocumentMcpCatalog;
 
 #[test]
+fn knowledge_catalog_exposes_document_publication_tool() {
+    let tools = DocumentMcpCatalog::list();
+    assert!(
+        tools
+            .iter()
+            .any(|tool| tool["name"] == "nexora_document_publish")
+    );
+    assert!(DocumentMcpCatalog::supports("nexora_document_publish"));
+}
+
+#[test]
 fn knowledge_tools_do_not_request_or_advertise_workflows() {
     let tools = DocumentMcpCatalog::list();
     assert!(
