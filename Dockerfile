@@ -7,7 +7,7 @@ FROM ubuntu:24.04 AS runtime
 RUN groupadd --system --gid 10001 nexora \
     && useradd --system --uid 10001 --gid 10001 --no-create-home nexora \
     && apt-get update \
-    && apt-get install --yes --no-install-recommends ca-certificates curl libgcc-s1 \
+    && apt-get install --yes --no-install-recommends ca-certificates curl git libgcc-s1 \
     && rm -rf /var/lib/apt/lists/* \
     && install -d -o nexora -g nexora /var/lib/nexora
 
