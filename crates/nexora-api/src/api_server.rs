@@ -115,6 +115,7 @@ impl ApiServer {
 .route("/api/v1/requests/types",get(crate::service_request_handlers::ServiceRequestHandlers::types).post(crate::service_request_handlers::ServiceRequestHandlers::save_type))
 .route("/api/v1/requests/linked",get(crate::service_request_handlers::ServiceRequestHandlers::linked))
 .route("/api/v1/requests/{id}",get(crate::service_request_handlers::ServiceRequestHandlers::get).post(crate::service_request_handlers::ServiceRequestHandlers::change))
+.route("/api/v1/requests/{id}/archive",post(crate::service_request_handlers::ServiceRequestHandlers::archive))
 .route("/api/v1/requests/{id}/comments",post(crate::service_request_handlers::ServiceRequestHandlers::comment))
 .route("/api/v1/requests/{id}/links",post(crate::service_request_handlers::ServiceRequestHandlers::link))
 .route("/api/v1/requests/{id}/attachments",post(crate::service_request_handlers::ServiceRequestHandlers::upload).layer(DefaultBodyLimit::max(21*1024*1024)))

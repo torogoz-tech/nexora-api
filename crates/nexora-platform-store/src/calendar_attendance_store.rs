@@ -25,7 +25,7 @@ impl PlatformStore {
             .ok_or(PlatformError::Validation("expected revision required"))?;
         let request = self.request_context.clone();
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, nexora_platform::Capability::MembersRead)?;
         Policy::member(&mut tx, ctx.actor_id())?;
         let row=tx.query_opt("SELECT revision,status,attendance_required FROM team_calendar_activities WHERE id=$1 FOR SHARE",&[&id]).map_err(Self::database_error)?.ok_or(PlatformError::NotFound)?;
         if row.get::<_, i64>(0) != revision

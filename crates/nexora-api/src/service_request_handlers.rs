@@ -57,6 +57,12 @@ impl ServiceRequestHandlers {
         let product_id = q.get("product_id").cloned().unwrap_or_default();
         let criticality = q.get("criticality").cloned().unwrap_or_default();
         let order = q.get("order").cloned();
+        let include_archived = q
+            .get("include_archived")
+            .map(|v| v.parse::<bool>())
+            .transpose()
+            .map_err(|_| ApiError(PlatformError::Validation("invalid archived filter")))?
+            .unwrap_or(false);
         let page = q
             .get("page")
             .map(|v| v.parse::<i64>())
@@ -65,7 +71,7 @@ impl ServiceRequestHandlers {
             .unwrap_or(1);
         Ok(Json(
             s.run(move |store| {
-                store.service_requests_ordered_with_criticality(
+                store.service_requests_ordered_with_archive(
                     &ctx,
                     &search,
                     &status,
@@ -74,6 +80,7 @@ impl ServiceRequestHandlers {
                     &criticality,
                     page,
                     order.as_deref(),
+                    include_archived,
                 )
             })
             .await?,
@@ -114,6 +121,15 @@ impl ServiceRequestHandlers {
     ) -> Result<Json<Value>, ApiError> {
         Self::mutate(s, ctx, h, Some(id), "change", v).await
     }
+    pub async fn archive(
+        State(s): State<ApiState>,
+        Extension(ctx): Extension<AuthContext>,
+        Path(id): Path<String>,
+        h: HeaderMap,
+        Json(v): Json<Value>,
+    ) -> Result<Json<Value>, ApiError> {
+        Self::mutate(s, ctx, h, Some(id), "archive", v).await
+    }
     pub async fn comment(
         State(s): State<ApiState>,
         Extension(ctx): Extension<AuthContext>,
@@ -139,6 +155,7 @@ impl ServiceRequestHandlers {
                 match action {
                     "create" => "service_request.create",
                     "change" => "service_request.change",
+                    "archive" => "service_request.archive",
                     _ => "service_request.comment",
                 },
                 key,

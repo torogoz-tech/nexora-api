@@ -15,7 +15,7 @@ impl PlatformStore {
         Policy::date(&json!({"from":from}), "from")?;
         Policy::date(&json!({"to":to}), "to")?;
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::TasksRead)?;
         if tx
             .query_one(
                 "SELECT $2::text::date-$1::text::date NOT BETWEEN 0 AND 62",
@@ -116,7 +116,7 @@ impl PlatformStore {
             "calendar.work_block.create"
         };
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::TasksWrite)?;
         tx.query_one(
             "SELECT pg_advisory_xact_lock(hashtextextended($1,0))",
             &[&format!("work-block:{}", ctx.actor_id())],

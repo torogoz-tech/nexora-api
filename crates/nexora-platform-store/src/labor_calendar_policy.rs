@@ -1,9 +1,25 @@
-use crate::{PlatformStore, audit_writer::AuditWriter, receipt_writer::ReceiptWriter};
+use crate::{
+    PlatformStore, audit_writer::AuditWriter, platform_authority::PlatformAuthority,
+    receipt_writer::ReceiptWriter,
+};
 use nexora_platform::*;
 use postgres::Transaction;
 use serde_json::{Value, json};
 pub(crate) struct LaborCalendarPolicy;
 impl LaborCalendarPolicy {
+    pub fn access(
+        tx: &mut Transaction<'_>,
+        ctx: &AuthContext,
+        capability: Capability,
+    ) -> Result<(), PlatformError> {
+        if ctx.method() == AuthMethod::Session {
+            return Self::session(tx, ctx);
+        }
+        if ctx.kind() != ActorKind::Human {
+            return Err(PlatformError::Forbidden);
+        }
+        PlatformAuthority::require(tx, ctx, capability, None)
+    }
     pub fn session(tx: &mut Transaction<'_>, ctx: &AuthContext) -> Result<(), PlatformError> {
         if ctx.method() != AuthMethod::Session || ctx.kind() != ActorKind::Human {
             return Err(PlatformError::Forbidden);

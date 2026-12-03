@@ -40,9 +40,20 @@ impl ServiceRequestMcpTools {
                 let status = args["status"].as_str().unwrap_or("").to_owned();
                 let page = args["page"].as_i64().unwrap_or(1);
                 let type_id = args["type_id"].as_str().unwrap_or("").to_owned();
+                let include_archived = args["include_archived"].as_bool().unwrap_or(false);
                 state
                     .run(move |s| {
-                        s.service_requests_filtered(&ctx, &search, &status, &type_id, page)
+                        s.service_requests_ordered_with_archive(
+                            &ctx,
+                            &search,
+                            &status,
+                            &type_id,
+                            "",
+                            "",
+                            page,
+                            None,
+                            include_archived,
+                        )
                     })
                     .await
             }
@@ -62,7 +73,7 @@ impl ServiceRequestMcpTools {
                 let attachment = text("attachment_id")?;
                 state.run(move|s|{let(name,media,bytes)=s.service_request_attachment(&ctx,&id,&attachment)?;Ok(json!({"name":name,"media_type":media,"data_base64":STANDARD.encode(bytes)}))}).await
             }
-            "nexora_request_change" | "nexora_request_link" => {
+            "nexora_request_change" | "nexora_request_archive" | "nexora_request_link" => {
                 let id = text("request_id")?;
                 let key = text("idempotency_key")?;
                 let mut input = args.clone();
@@ -76,13 +87,22 @@ impl ServiceRequestMcpTools {
                         })
                         .await
                 } else {
+                    let action = if name == "nexora_request_archive" {
+                        "archive"
+                    } else {
+                        "change"
+                    };
                     state
                         .mutate(
                             ctx,
-                            "service_request.change",
+                            if action == "archive" {
+                                "service_request.archive"
+                            } else {
+                                "service_request.change"
+                            },
                             key,
                             canonical,
-                            move |s, c| s.mutate_service_request(c, Some(&id), "change", &input),
+                            move |s, c| s.mutate_service_request(c, Some(&id), action, &input),
                         )
                         .await
                 }

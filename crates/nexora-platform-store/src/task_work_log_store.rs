@@ -1,6 +1,7 @@
 use crate::{
     PlatformStore, SecretGenerator, receipt_writer::ReceiptWriter,
     task_history_writer::TaskHistoryWriter, task_scope_authority::TaskScopeAuthority,
+    task_work_log_authority::TaskWorkLogAuthority,
 };
 use nexora_platform::*;
 use serde_json::{Value, json};
@@ -63,7 +64,7 @@ impl TaskWorkLogStore {
             .client
             .transaction()
             .map_err(PlatformStore::database_error)?;
-        let resource = TaskScopeAuthority::task(&mut tx, ctx, task, Capability::TasksWrite)?;
+        let resource = TaskWorkLogAuthority::task(&mut tx, ctx, task)?;
         if let Some(value) = ReceiptWriter::read(
             &mut tx,
             &store.namespace,

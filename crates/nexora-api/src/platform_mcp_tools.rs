@@ -47,6 +47,12 @@ impl PlatformMcpTools {
                 )
                 .await;
             }
+            n if crate::calendar_mcp_tools::CalendarMcpTools::supports(n) => {
+                return crate::calendar_mcp_tools::CalendarMcpTools::call(
+                    state, ctx, n, args, structured,
+                )
+                .await;
+            }
             n if crate::task_attachment_mcp_tools::TaskAttachmentMcpTools::supports(n) => {
                 return crate::task_attachment_mcp_tools::TaskAttachmentMcpTools::call(
                     state, ctx, name, args, structured,

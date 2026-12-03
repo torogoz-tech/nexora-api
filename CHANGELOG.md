@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.5
+
+- Expose calendar activities, attendance, leave, holiday, personal work-block and overtime operations through MCP using live capability checks and existing approval policies.
+- Allow authorized developers to record their own work-log hours on any task within their current write scope, without requiring assignment to that task.
+- Add audited archive and restore actions for service requests and expose them through HTTP and MCP with revision checks.
+- Update API release and OpenAPI metadata to `0.5.5`.
+
 ## 0.5.4
 
 - Allow personal MCP credentials to publish document versions when the actor's current grants and the credential's project/capability scope authorize `documents:publish`.

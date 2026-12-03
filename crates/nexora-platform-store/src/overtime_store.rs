@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 impl PlatformStore {
     pub fn overtime(&mut self, ctx: &AuthContext) -> Result<Value, PlatformError> {
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::MembersRead)?;
         let admin = Policy::admin(&mut tx, ctx.actor_id())?;
         let can_request = Policy::member(&mut tx, ctx.actor_id()).is_ok();
         let mut visible = Vec::<String>::new();
@@ -61,7 +61,7 @@ impl PlatformStore {
         let end_time = input["end_time"].as_str().unwrap_or_default();
         let request = self.request_context.clone();
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::RequestsWrite)?;
         Policy::member(&mut tx, ctx.actor_id())?;
         if let Some(v) = ReceiptWriter::read(
             &mut tx,
@@ -128,7 +128,7 @@ impl PlatformStore {
         let reason = Policy::text(input, "reason", 4000)?;
         let request = self.request_context.clone();
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::ApprovalsGrant)?;
         tx.query_one(
             "SELECT singleton FROM labor_calendar_settings WHERE singleton FOR UPDATE",
             &[],

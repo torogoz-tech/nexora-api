@@ -11,7 +11,7 @@ impl PlatformStore {
         id: &str,
     ) -> Result<Value, PlatformError> {
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, nexora_platform::Capability::MembersRead)?;
         let admin = Policy::admin(&mut tx, ctx.actor_id())?;
         let editor = Policy::activity_editor(&mut tx, ctx.actor_id())?;
         let mut value:Value=tx.query_opt("SELECT to_jsonb(e)||jsonb_build_object('creator_name',a.name) FROM team_calendar_activities e JOIN actors a ON a.id=e.created_by WHERE e.id=$1 AND e.status='active'",&[&id]).map_err(Self::database_error)?.ok_or(PlatformError::NotFound)?.get(0);
@@ -57,7 +57,7 @@ impl PlatformStore {
             return Err(PlatformError::Validation("invalid calendar activity query"));
         }
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, nexora_platform::Capability::MembersRead)?;
         if tx
             .query_one("SELECT $2::text::date-$1::text::date>62", &[&from, &to])
             .map_err(Self::database_error)?
@@ -110,7 +110,7 @@ impl PlatformStore {
         }
         let request = self.request_context.clone();
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, nexora_platform::Capability::TasksWrite)?;
         if !Policy::activity_editor(&mut tx, ctx.actor_id())? {
             return Err(PlatformError::Forbidden);
         }

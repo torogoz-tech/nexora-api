@@ -24,6 +24,15 @@ impl PlatformStore {
         if !Policy::internal(&role) {
             return Err(PlatformError::Forbidden);
         }
+        if tx
+            .query_one("SELECT archived FROM service_requests WHERE id=$1", &[&id])
+            .map_err(Self::database_error)?
+            .get::<_, bool>(0)
+        {
+            return Err(PlatformError::Conflict(
+                "archived request cannot be changed",
+            ));
+        }
         let kind = Policy::text(input, "kind", 20)?;
         let target = Policy::text(input, "target_id", 150)?;
         let project = match kind {

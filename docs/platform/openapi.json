@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Nexora platform API",
-    "version": "0.5.4",
+    "version": "0.5.5",
     "description": "Rust self-hosted platform: local/corporate OIDC identity and individual actor keys; separate GitHub/GitLab consent; projects and registered code/knowledge reads through REST/MCP; versioned configurable workflows without roles; tasks/backlogs, dependencies/comments/templates, exact optional human approvals and approval requests; explicit task movement/workflow migration; structured versioned requirements/business rules/documents with pinned source evidence, traceability and deterministic exports/context packages. Local snapshots retain original runtime identity through operator attestation. Real external-provider consent is not implied by local fixture tests. Developer machines use remote MCP configuration and skills with their existing Git; the operational CLI stays server-side. Task branch preparation/reporting is available through MCP only and records agent_reported provenance, not independent Git verification. Authenticated GitHub/GitLab source webhooks atomically enqueue durable analysis requests; server workers index their exact commit automatically. Webhook jobs expose source_event_id and use current source consent, not developer login credentials; no automatic OpenAI evaluation. Isolated service-request workspace for user/supervisor roles, shared conversation and evidence, and IT-only task/feature links; requests never enter task workflows."
   },
   "servers": [
@@ -23753,6 +23753,94 @@
           }
         ]
       }
+    },
+    "/api/v1/requests/{id}/archive": {
+      "post": {
+        "tags": [
+          "Service requests"
+        ],
+        "summary": "Archive or restore a service request",
+        "description": "Internal team members only. Requires the current revision and records the archive action in request history.",
+        "security": [
+          {
+            "ActorCredential": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "archived",
+                  "expected_revision"
+                ],
+                "properties": {
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "expected_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request archive state updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Current role does not authorize the operation"
+          },
+          "404": {
+            "description": "Request not found"
+          },
+          "409": {
+            "description": "Request revision changed"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "503": {
+            "description": "Storage or capacity temporarily unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -35396,6 +35484,9 @@
             "type": "string",
             "pattern": "^#[0-9A-Fa-f]{6}$",
             "default": "#38BDF8"
+          },
+          "archived": {
+            "type": "boolean"
           }
         },
         "required": [

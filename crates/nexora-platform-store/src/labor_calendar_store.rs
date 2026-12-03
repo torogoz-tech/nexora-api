@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 impl PlatformStore {
     pub fn labor_calendar_settings(&mut self, ctx: &AuthContext) -> Result<Value, PlatformError> {
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::MembersRead)?;
         let value = tx
             .query_one(
                 "SELECT to_jsonb(s)-'singleton' FROM labor_calendar_settings s WHERE singleton",
@@ -20,7 +20,7 @@ impl PlatformStore {
     }
     pub fn labor_calendar(&mut self, ctx: &AuthContext) -> Result<Value, PlatformError> {
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::MembersRead)?;
         let admin = Policy::admin(&mut tx, ctx.actor_id())?;
         let global = Policy::global_approver(&mut tx, ctx.actor_id())?;
         let can_request = Policy::member(&mut tx, ctx.actor_id()).is_ok();
