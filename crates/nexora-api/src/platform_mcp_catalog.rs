@@ -24,6 +24,7 @@ impl PlatformMcpCatalog {
             items.extend(crate::project_mutation_mcp_catalog::ProjectMutationMcpCatalog::list());
             items.extend(crate::task_attachment_mcp_tools::TaskAttachmentMcpTools::list());
             items.extend(crate::service_request_mcp_tools::ServiceRequestMcpTools::list());
+            items.extend(crate::calendar_mcp_tools::CalendarMcpTools::list());
             items.extend(crate::knowledge_review_mcp_tools::KnowledgeReviewMcpTools::list());
             items.extend(crate::task_work_mcp_tools::TaskWorkMcpTools::list());
             items.push(crate::reasoning_mcp_tools::ReasoningMcpTools::catalog());

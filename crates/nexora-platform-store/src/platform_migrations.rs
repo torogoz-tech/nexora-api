@@ -322,6 +322,10 @@ impl PlatformMigrations {
                 120,
                 include_str!("../migrations/0120_task_knowledge_workflow.sql"),
             ),
+            (
+                121,
+                include_str!("../migrations/0121_service_request_archive.sql"),
+            ),
         ]
     }
 }

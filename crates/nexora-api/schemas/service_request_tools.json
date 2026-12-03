@@ -23,6 +23,10 @@
         "page": {
           "type": "integer",
           "minimum": 1
+        },
+        "include_archived": {
+          "type": "boolean",
+          "description": "Include archived requests. Defaults to false."
         }
       },
       "required": []
@@ -259,6 +263,27 @@
         "status",
         "type_id"
       ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "nexora_request_archive",
+    "description": "Archive or restore a service request. IT only; uses revision control and preserves request history.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "request_id": { "type": "string" },
+        "idempotency_key": { "type": "string" },
+        "expected_revision": { "type": "integer" },
+        "archived": { "type": "boolean" }
+      },
+      "required": ["request_id", "idempotency_key", "expected_revision", "archived"]
     },
     "annotations": {
       "readOnlyHint": false,

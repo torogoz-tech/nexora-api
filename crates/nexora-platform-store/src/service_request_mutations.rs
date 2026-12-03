@@ -82,6 +82,18 @@ impl PlatformStore {
                     return Err(PlatformError::Forbidden);
                 }
                 resource = id.ok_or(PlatformError::NotFound)?.to_owned();
+                if tx
+                    .query_one(
+                        "SELECT archived FROM service_requests WHERE id=$1",
+                        &[&resource],
+                    )
+                    .map_err(Self::database_error)?
+                    .get::<_, bool>(0)
+                {
+                    return Err(PlatformError::Conflict(
+                        "archived request cannot be changed",
+                    ));
+                }
                 let revision = input["expected_revision"]
                     .as_i64()
                     .ok_or(PlatformError::Validation("revision required"))?;
@@ -122,8 +134,39 @@ impl PlatformStore {
                 if tx.execute("UPDATE service_requests SET status=$1,sla_snapshot=CASE WHEN type_id<>$2 OR ( $5::text IS NOT NULL AND criticality<>$5) THEN request_sla_snapshot($2,coalesce($5,criticality),created_at) ELSE sla_snapshot END,type_id=$2,criticality=coalesce($5,criticality),first_attention_at=CASE WHEN $1 IN ('in_progress','completed') THEN coalesce(first_attention_at,clock_timestamp()) ELSE first_attention_at END,resolved_at=CASE WHEN $1='completed' THEN coalesce(resolved_at,clock_timestamp()) ELSE NULL END,revision=revision+1,updated_at=clock_timestamp() WHERE id=$3 AND revision=$4",&[&status,&type_id,&resource,&revision,&criticality]).map_err(Self::database_error)?!=1{return Err(PlatformError::Conflict("request changed"))}
                 json!({"status":status,"type_id":type_id,"criticality":criticality})
             }
+            "archive" => {
+                if !Policy::internal(&role) {
+                    return Err(PlatformError::Forbidden);
+                }
+                resource = id.ok_or(PlatformError::NotFound)?.to_owned();
+                let revision = input["expected_revision"]
+                    .as_i64()
+                    .ok_or(PlatformError::Validation("revision required"))?;
+                let archived = input["archived"]
+                    .as_bool()
+                    .ok_or(PlatformError::Validation("archived state required"))?;
+                if tx.execute(
+                    "UPDATE service_requests SET archived=$1,revision=revision+1,updated_at=clock_timestamp() WHERE id=$2 AND revision=$3",
+                    &[&archived, &resource, &revision],
+                ).map_err(Self::database_error)? != 1 {
+                    return Err(PlatformError::Conflict("request changed"));
+                }
+                json!({"archived":archived})
+            }
             "comment" => {
                 resource = id.ok_or(PlatformError::NotFound)?.to_owned();
+                if tx
+                    .query_one(
+                        "SELECT archived FROM service_requests WHERE id=$1",
+                        &[&resource],
+                    )
+                    .map_err(Self::database_error)?
+                    .get::<_, bool>(0)
+                {
+                    return Err(PlatformError::Conflict(
+                        "archived request cannot be commented",
+                    ));
+                }
                 let body = Policy::text(input, "body", 32000)?;
                 tx.execute("INSERT INTO service_request_comments(id,request_id,actor_id,body) VALUES($1,$2,$3,$4)",&[&SecretGenerator::id("src")?,&resource,&ctx.actor_id(),&body]).map_err(Self::database_error)?;
                 tx.execute("UPDATE service_requests SET revision=revision+1,updated_at=clock_timestamp() WHERE id=$1",&[&resource]).map_err(Self::database_error)?;
@@ -137,6 +180,13 @@ impl PlatformStore {
         let event = match action {
             "create" => "created",
             "change" => "changed",
+            "archive" => {
+                if input["archived"] == true {
+                    "archived"
+                } else {
+                    "unarchived"
+                }
+            }
             _ => "commented",
         };
         tx.execute("INSERT INTO service_request_history(request_id,actor_id,action,detail) VALUES($1,$2,$3,$4)",&[&resource,&ctx.actor_id(),&event,&detail]).map_err(Self::database_error)?;

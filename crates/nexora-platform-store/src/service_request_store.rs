@@ -68,6 +68,31 @@ impl PlatformStore {
         page: i64,
         order: Option<&str>,
     ) -> Result<Value, PlatformError> {
+        self.service_requests_ordered_with_archive(
+            ctx,
+            search,
+            status,
+            type_id,
+            product_id,
+            criticality,
+            page,
+            order,
+            false,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub fn service_requests_ordered_with_archive(
+        &mut self,
+        ctx: &AuthContext,
+        search: &str,
+        status: &str,
+        type_id: &str,
+        product_id: &str,
+        criticality: &str,
+        page: i64,
+        order: Option<&str>,
+        include_archived: bool,
+    ) -> Result<Value, PlatformError> {
         if page < 1
             || search.len() > 300
             || type_id.len() > 120
@@ -85,10 +110,12 @@ impl PlatformStore {
         let offset = (page - 1)
             .checked_mul(20)
             .ok_or(PlatformError::Validation("invalid page"))?;
-        let count:i64=tx.query_one("SELECT count(*) FROM service_requests r WHERE ($1 OR requester_id=$2) AND ($3='' OR status=$3) AND (strpos(lower(title),lower($4))>0 OR number::text=$4) AND ($5='' OR r.type_id=$5) AND ($6='' OR r.product_id=$6) AND ($7='' OR r.criticality=$7)",&[&all,&ctx.actor_id(),&status,&search,&type_id,&product_id,&criticality]).map_err(Self::database_error)?.get(0);
-        let items:Vec<Value>=tx.query("SELECT to_jsonb(r)||jsonb_build_object('sla',request_sla_projection(r.sla_snapshot,r.first_attention_at,r.resolved_at),'requester_name',a.name,'type_name',t.name,'type_icon',t.icon,'type_color',t.color,'product_name',(SELECT name FROM products p WHERE p.id=r.product_id)) FROM service_requests r JOIN actors a ON a.id=r.requester_id JOIN service_request_types t ON t.id=r.type_id WHERE ($1 OR requester_id=$2) AND ($3='' OR status=$3) AND (strpos(lower(title),lower($4))>0 OR number::text=$4) AND ($5='' OR r.type_id=$5) AND ($6='' OR r.product_id=$6) AND ($7='' OR r.criticality=$7) ORDER BY CASE WHEN $8='asc' THEN lower(r.title) END ASC NULLS LAST,CASE WHEN $8='desc' THEN lower(r.title) END DESC NULLS LAST,CASE WHEN $8 IS NULL THEN r.created_at END DESC,r.id LIMIT 20 OFFSET $9",&[&all,&ctx.actor_id(),&status,&search,&type_id,&product_id,&criticality,&order,&offset]).map_err(Self::database_error)?.iter().map(|r|r.get(0)).collect();
+        let count:i64=tx.query_one("SELECT count(*) FROM service_requests r WHERE ($1 OR requester_id=$2) AND ($3 OR NOT archived) AND ($4='' OR status=$4) AND (strpos(lower(title),lower($5))>0 OR number::text=$5) AND ($6='' OR r.type_id=$6) AND ($7='' OR r.product_id=$7) AND ($8='' OR r.criticality=$8)",&[&all,&ctx.actor_id(),&include_archived,&status,&search,&type_id,&product_id,&criticality]).map_err(Self::database_error)?.get(0);
+        let items:Vec<Value>=tx.query("SELECT to_jsonb(r)||jsonb_build_object('sla',request_sla_projection(r.sla_snapshot,r.first_attention_at,r.resolved_at),'requester_name',a.name,'type_name',t.name,'type_icon',t.icon,'type_color',t.color,'product_name',(SELECT name FROM products p WHERE p.id=r.product_id)) FROM service_requests r JOIN actors a ON a.id=r.requester_id JOIN service_request_types t ON t.id=r.type_id WHERE ($1 OR requester_id=$2) AND ($3 OR NOT archived) AND ($4='' OR status=$4) AND (strpos(lower(title),lower($5))>0 OR number::text=$5) AND ($6='' OR r.type_id=$6) AND ($7='' OR r.product_id=$7) AND ($8='' OR r.criticality=$8) ORDER BY CASE WHEN $9='asc' THEN lower(r.title) END ASC NULLS LAST,CASE WHEN $9='desc' THEN lower(r.title) END DESC NULLS LAST,CASE WHEN $9 IS NULL THEN r.created_at END DESC,r.id LIMIT 20 OFFSET $10",&[&all,&ctx.actor_id(),&include_archived,&status,&search,&type_id,&product_id,&criticality,&order,&offset]).map_err(Self::database_error)?.iter().map(|r|r.get(0)).collect();
         tx.commit().map_err(Self::database_error)?;
-        Ok(json!({"items":items,"total":count,"page":page,"can_manage":Policy::internal(&role)}))
+        Ok(
+            json!({"items":items,"total":count,"page":page,"include_archived":include_archived,"can_manage":Policy::internal(&role)}),
+        )
     }
     pub fn service_request(&mut self, ctx: &AuthContext, id: &str) -> Result<Value, PlatformError> {
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
@@ -97,7 +124,7 @@ impl PlatformStore {
         // Shared conversation never includes technical notes. Technical links are a separate projection.
         item["comments"]=json!(tx.query("SELECT jsonb_build_object('id',c.id,'body',c.body,'author_name',a.name,'created_at',c.created_at) FROM service_request_comments c JOIN actors a ON a.id=c.actor_id WHERE request_id=$1 ORDER BY c.created_at,c.id",&[&id]).map_err(Self::database_error)?.iter().map(|r|r.get::<_,Value>(0)).collect::<Vec<_>>());
         item["attachments"]=json!(tx.query("SELECT jsonb_build_object('id',id,'name',name,'media_type',media_type,'size',octet_length(content)) FROM service_request_attachments WHERE request_id=$1 ORDER BY created_at,id",&[&id]).map_err(Self::database_error)?.iter().map(|r|r.get::<_,Value>(0)).collect::<Vec<_>>());
-        item["history"]=json!(tx.query("SELECT jsonb_build_object('action',h.action,'created_at',h.created_at,'author_name',a.name,'detail',h.detail) FROM service_request_history h JOIN actors a ON a.id=h.actor_id WHERE request_id=$1 AND action IN ('created','changed','commented','attached') ORDER BY h.id",&[&id]).map_err(Self::database_error)?.iter().map(|r|r.get::<_,Value>(0)).collect::<Vec<_>>());
+        item["history"]=json!(tx.query("SELECT jsonb_build_object('action',h.action,'created_at',h.created_at,'author_name',a.name,'detail',h.detail) FROM service_request_history h JOIN actors a ON a.id=h.actor_id WHERE request_id=$1 AND action IN ('created','changed','commented','attached','archived','unarchived') ORDER BY h.id",&[&id]).map_err(Self::database_error)?.iter().map(|r|r.get::<_,Value>(0)).collect::<Vec<_>>());
         item["can_manage"] = json!(Policy::internal(&role));
         if Policy::internal(&role) {
             let links=tx.query("SELECT kind,target_id,project_id FROM service_request_links WHERE request_id=$1 ORDER BY created_at",&[&id]).map_err(Self::database_error)?;

@@ -52,6 +52,18 @@ impl PlatformStore {
             None,
         )?;
         Policy::visible(&mut tx, ctx, request_id, true)?;
+        if tx
+            .query_one(
+                "SELECT archived FROM service_requests WHERE id=$1",
+                &[&request_id],
+            )
+            .map_err(Self::database_error)?
+            .get::<_, bool>(0)
+        {
+            return Err(PlatformError::Conflict(
+                "archived request cannot be changed",
+            ));
+        }
         if let Some(v) = ReceiptWriter::read(
             &mut tx,
             &self.namespace,

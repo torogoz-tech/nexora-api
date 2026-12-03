@@ -437,6 +437,7 @@ mod code_review_request;
 mod personal_mcp_key_handlers;
 
 mod calendar_activity_handlers;
+mod calendar_mcp_tools;
 
 mod task_evidence_handlers;
 mod task_evidence_image;

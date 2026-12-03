@@ -36,7 +36,7 @@ impl PlatformStore {
         }
         let request = self.request_context.clone();
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::RequestsWrite)?;
         Policy::member(&mut tx, ctx.actor_id())?;
         if let Some(v) = ReceiptWriter::read(
             &mut tx,
@@ -106,7 +106,7 @@ impl PlatformStore {
         }
         let request = self.request_context.clone();
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::RequestsWrite)?;
         // Administrators can manually register a holiday; developers submit proposals.
         if !Policy::admin(&mut tx, ctx.actor_id())? {
             Policy::developer(&mut tx, ctx.actor_id())?
@@ -183,7 +183,7 @@ impl PlatformStore {
         };
         let request = self.request_context.clone();
         let mut tx = self.client.transaction().map_err(Self::database_error)?;
-        Policy::session(&mut tx, ctx)?;
+        Policy::access(&mut tx, ctx, Capability::ApprovalsGrant)?;
         tx.query_one(
             "SELECT singleton FROM labor_calendar_settings WHERE singleton FOR UPDATE",
             &[],

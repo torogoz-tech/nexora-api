@@ -537,6 +537,7 @@ mod knowledge_image_store;
 mod personal_work_block_store;
 mod task_pool_migration_store;
 mod task_work_log_api;
+mod task_work_log_authority;
 mod task_work_log_store;
 
 mod task_stage_store;
