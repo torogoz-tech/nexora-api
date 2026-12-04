@@ -299,7 +299,7 @@
   },
   {
     "name": "nexora_task_general_complete",
-    "description": "Complete your active General task with no entry or execution workflow. Blocking prerequisites and unfinished subtasks prevent completion. Workflow tasks must finish through their governed stages and production release. Requires current expected_revision and idempotent request_id.",
+    "description": "Complete your active General task with no entry or execution workflow. Before completion, call nexora_task_relations_get and inspect its subtasks. Unfinished subtasks prevent parent completion; subtasks can be completed independently by their own task_id when authorized. If access is denied, report the exact task and missing authorization rather than saying the subtask cannot be closed. Blocking prerequisites also prevent completion. Workflow tasks must finish through their governed stages and production release. Requires current expected_revision and idempotent request_id.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,

@@ -149,7 +149,7 @@
   },
   {
     "name": "nexora_task_create",
-    "description": "Create a pending task in the global pool, optionally scoped to a project and reserved to an authorized member. Creation and reservation never start execution or bind a workflow. Explicit take is required.",
+    "description": "Create a pending task in the global pool, optionally scoped to a project and reserved to an authorized member. Creation and reservation never start execution or bind a workflow. Explicit take is required. When the user supplies screenshots, images, files, or other evidence for the task, upload every provided item to the created task with the appropriate task image, attachment, or evidence upload tool. If the user has not clearly asked for supplied evidence to be uploaded, ask the user whether they want it uploaded before omitting it. Never silently leave supplied evidence only in prose.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
@@ -227,7 +227,7 @@
   },
   {
     "name": "nexora_task_transition",
-    "description": "Execute a transition of the pinned workflow; present the exact human approval when required. On durable AI work, returns accepted=true with status=waiting_knowledge instead of an error; read transition runs to follow progress.",
+    "description": "Execute a transition of the pinned workflow; present the exact human approval when required. Before completing a task, call nexora_task_relations_get and inspect its subtasks. A parent task cannot enter a terminal state while it has unfinished subtasks; complete each active subtask first. Subtasks can be completed independently by their own task_id when their workflow requirements and authorization allow it; a parent-child relation alone does not prevent closing a subtask. If access is denied, report the exact task and missing authorization instead of claiming subtasks cannot be closed. On durable AI work, returns accepted=true with status=waiting_knowledge instead of an error; read transition runs to follow progress.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
