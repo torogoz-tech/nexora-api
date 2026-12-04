@@ -125,3 +125,62 @@ fn approved_overtime_is_explicit_owned_date_bound_and_cannot_be_overspent() {
     assert_eq!(week["days"][0]["overtime_seconds"], 2700);
     assert_eq!(week["days"][0]["regular_seconds"], 0);
 }
+
+#[test]
+#[ignore = "requires PostgreSQL; only execution roles can add hours to open tasks"]
+fn only_developers_and_technical_leads_can_log_hours_and_closed_tasks_reject_new_logs() {
+    let mut f = TaskPoolFixture::new(false);
+    let task = f.create(Some(f.other.actor_id().into()), None);
+    let input = TaskWorkLogInput {
+        date: "2026-11-09".into(),
+        minutes: 45,
+        note: None,
+        expected_revision: None,
+        overtime_request_id: None,
+    };
+    f.work
+        .store
+        .save_task_work_log(&f.developer, &task.id, None, &input, false)
+        .expect("developers may record time even when the task is assigned to someone else");
+    assert!(matches!(
+        f.work
+            .store
+            .save_task_work_log(&f.manager, &task.id, None, &input, false),
+        Err(PlatformError::Forbidden)
+    ));
+
+    let mut open = f.create(None, None);
+    open = f
+        .work
+        .store
+        .take_task(
+            &f.developer,
+            &open.id,
+            &TaskTake {
+                expected_revision: open.revision,
+                workflow_id: None,
+            },
+            None,
+        )
+        .unwrap();
+    open = f
+        .work
+        .store
+        .transition_pool_task(
+            &f.developer,
+            &open.id,
+            "finish",
+            &TaskTransitionRequest {
+                expected_revision: open.revision,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    assert_eq!(open.lifecycle, TaskLifecycle::Completed);
+    assert!(matches!(
+        f.work
+            .store
+            .save_task_work_log(&f.developer, &open.id, None, &input, false),
+        Err(PlatformError::Conflict(_))
+    ));
+}

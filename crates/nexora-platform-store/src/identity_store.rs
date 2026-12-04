@@ -231,7 +231,7 @@ impl<'a> IdentityStore<'a> {
             )
             .map_err(PlatformStore::database_error)?;
         }
-        let affected=tx.execute("INSERT INTO sessions(id,actor_id,digest,expires_at) SELECT $1,id,$3,clock_timestamp()+interval '30 minutes' FROM actors WHERE id=$2 AND active AND kind='human' AND EXISTS(SELECT 1 FROM authentication_policy WHERE singleton AND local_enabled)",&[&id,&actor,&digest]).map_err(PlatformStore::database_error)?;
+        let affected=tx.execute("INSERT INTO sessions(id,actor_id,digest,expires_at) SELECT $1,id,$3,clock_timestamp()+interval '5 days' FROM actors WHERE id=$2 AND active AND kind='human' AND EXISTS(SELECT 1 FROM authentication_policy WHERE singleton AND local_enabled)",&[&id,&actor,&digest]).map_err(PlatformStore::database_error)?;
         if affected != 1 {
             return Err(PlatformError::Unauthorized);
         }
@@ -252,7 +252,7 @@ impl<'a> IdentityStore<'a> {
         Ok(IssuedSession {
             access_token: token,
             token_type: "Bearer".into(),
-            expires_in: 28800,
+            expires_in: if next_step.is_some() { 900 } else { 432000 },
             actor_id: actor,
             next_step,
         })

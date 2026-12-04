@@ -326,6 +326,10 @@ impl PlatformMigrations {
                 121,
                 include_str!("../migrations/0121_service_request_archive.sql"),
             ),
+            (
+                122,
+                include_str!("../migrations/0122_five_day_sessions.sql"),
+            ),
         ]
     }
 }

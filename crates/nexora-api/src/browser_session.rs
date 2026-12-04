@@ -120,7 +120,7 @@ impl BrowserSession {
             Some(Self::header(
                 &origin,
                 value["access_token"].as_str().unwrap(),
-                value["expires_in"].as_i64().unwrap_or(28800),
+                value["expires_in"].as_i64().unwrap_or(432000),
             )?)
         } else {
             None
