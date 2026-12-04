@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6
+
+- Instruct MCP task creation to upload supplied images and evidence to the task, or ask before omitting them.
+- Clarify that parent tasks cannot complete with unfinished subtasks and that each subtask can be completed independently when authorized and its workflow allows it.
+- Update API release and OpenAPI metadata to `0.5.6`.
+
 ## 0.5.5
 
 - Expose calendar activities, attendance, leave, holiday, personal work-block and overtime operations through MCP using live capability checks and existing approval policies.
