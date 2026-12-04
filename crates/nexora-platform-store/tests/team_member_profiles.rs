@@ -8,6 +8,13 @@ fn developer_can_browse_team_profiles_without_administration() {
     let mut f = GitAuthorFixture::new();
     let viewer = f.member("viewer", MemberRole::Developer);
     let peer = f.member("peer", MemberRole::Developer);
+    let closed = f.work.task("Closed high priority task");
+    f.sql
+        .execute(
+            "UPDATE tasks SET assignee_id=$1,priority='critical',state_id='done' WHERE id=$2",
+            &[&peer.actor_id(), &closed.id],
+        )
+        .unwrap();
     let members = f.work.store.team_members(&viewer).unwrap();
     let entry = members
         .as_array()
@@ -23,6 +30,13 @@ fn developer_can_browse_team_profiles_without_administration() {
         .member_profile(&viewer, peer.actor_id(), Some(2026))
         .unwrap();
     assert_eq!(profile["member"]["id"], peer.actor_id());
+    assert!(
+        profile["priority_tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|task| task["id"] != closed.id)
+    );
     assert!(profile.get("feedback").is_none());
     assert!(f.work.store.organization_members(&viewer).is_err());
     assert!(matches!(

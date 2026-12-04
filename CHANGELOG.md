@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.7
+
+- Extend ready browser sessions to five days with sliding expiry capped at five days; MFA and account setup challenges retain their short expiry.
+- Restrict task execution pickup and work-log changes to developers and technical leads, and reject new work logs for completed or terminal-workflow tasks.
+- Exclude completed tasks from member high-priority task lists.
+- Update API release and OpenAPI metadata to `0.5.7`.
+
 ## 0.5.6
 
 - Instruct MCP task creation to upload supplied images and evidence to the task, or ask before omitting them.

@@ -14,7 +14,7 @@ impl PlatformStore {
             .ok_or(PlatformError::Unauthorized)?;
         self.client
             .execute(
-                "UPDATE sessions SET expires_at=LEAST(clock_timestamp()+interval '30 minutes',absolute_expires_at),last_activity_at=clock_timestamp() WHERE id=$1 AND digest=$2 AND access_stage='ready' AND revoked_at IS NULL AND expires_at>clock_timestamp() AND absolute_expires_at>clock_timestamp() AND last_activity_at<clock_timestamp()-interval '60 seconds'",
+                "UPDATE sessions SET expires_at=LEAST(clock_timestamp()+interval '5 days',absolute_expires_at),last_activity_at=clock_timestamp() WHERE id=$1 AND digest=$2 AND access_stage='ready' AND revoked_at IS NULL AND expires_at>clock_timestamp() AND absolute_expires_at>clock_timestamp() AND last_activity_at<clock_timestamp()-interval '60 seconds'",
                 &[&id, &SecretGenerator::digest(token)],
             )
             .map_err(Self::database_error)?;

@@ -102,7 +102,7 @@ impl PlatformStore {
             &[&ceremony_id],
         )
         .map_err(Self::database_error)?;
-        tx.execute("UPDATE sessions SET access_stage='ready',digest=$2,expires_at=LEAST(clock_timestamp()+interval '30 minutes',absolute_expires_at),last_activity_at=clock_timestamp() WHERE id=$1", &[&session_id, &SecretGenerator::digest(&new_token)]).map_err(Self::database_error)?;
+        tx.execute("UPDATE sessions SET access_stage='ready',digest=$2,expires_at=LEAST(clock_timestamp()+interval '5 days',absolute_expires_at),last_activity_at=clock_timestamp() WHERE id=$1", &[&session_id, &SecretGenerator::digest(&new_token)]).map_err(Self::database_error)?;
         AuditWriter::append(
             &mut tx,
             Some(&actor),
@@ -115,7 +115,7 @@ impl PlatformStore {
         Ok(IssuedSession {
             access_token: new_token,
             token_type: "Bearer".into(),
-            expires_in: 28800,
+            expires_in: 432000,
             actor_id: actor,
             next_step: None,
         })
@@ -371,7 +371,7 @@ impl PlatformStore {
             &[&ceremony_id],
         )
         .map_err(Self::database_error)?;
-        let affected = tx.execute("INSERT INTO sessions(id,actor_id,digest,expires_at,access_stage) VALUES($1,$2,$3,clock_timestamp()+interval '30 minutes','ready')", &[&id, &actor, &digest]).map_err(Self::database_error)?;
+        let affected = tx.execute("INSERT INTO sessions(id,actor_id,digest,expires_at,access_stage) VALUES($1,$2,$3,clock_timestamp()+interval '5 days','ready')", &[&id, &actor, &digest]).map_err(Self::database_error)?;
         if affected != 1 {
             return Err(PlatformError::Unauthorized);
         }
@@ -387,7 +387,7 @@ impl PlatformStore {
         Ok(IssuedSession {
             access_token: token,
             token_type: "Bearer".into(),
-            expires_in: 28800,
+            expires_in: 432000,
             actor_id: actor,
             next_step: None,
         })

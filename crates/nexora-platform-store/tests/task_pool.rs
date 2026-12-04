@@ -5,6 +5,23 @@ use nexora_platform_store::{PlatformStore, SecretGenerator};
 use std::sync::{Arc, Barrier};
 use task_pool_fixture::TaskPoolFixture;
 
+#[test]
+#[ignore = "requires PostgreSQL; task execution is limited to developers and technical leads"]
+fn managers_cannot_take_execution_tasks() {
+    let mut f = TaskPoolFixture::new(false);
+    let task = f.create(None, None);
+    let result = f.work.store.take_task(
+        &f.manager,
+        &task.id,
+        &TaskTake {
+            expected_revision: task.revision,
+            workflow_id: None,
+        },
+        None,
+    );
+    assert!(matches!(result, Err(PlatformError::Forbidden)));
+}
+
 // These regressions exercise historical rows; new governed behavior has separate coverage.
 fn legacy_task(
     assignee: Option<String>,

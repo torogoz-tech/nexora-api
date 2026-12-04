@@ -78,6 +78,25 @@ impl TaskWorkLogStore {
         if resource.archived {
             return Err(PlatformError::Conflict("task is archived"));
         }
+        if id.is_none() && resource.lifecycle == TaskLifecycle::Completed {
+            return Err(PlatformError::Conflict(
+                "cannot add work to a completed task",
+            ));
+        }
+        if id.is_none() && resource.workflow_version_id.is_some() && resource.state_id.is_some() {
+            let terminal: bool = tx
+                .query_one(
+                    "SELECT EXISTS(SELECT 1 FROM workflow_versions w CROSS JOIN LATERAL jsonb_array_elements(w.graph->'states') s WHERE w.id=$1 AND s->>'id'=$2 AND COALESCE((s->>'terminal')::boolean,false))",
+                    &[&resource.workflow_version_id, &resource.state_id],
+                )
+                .map_err(PlatformStore::database_error)?
+                .get(0);
+            if terminal {
+                return Err(PlatformError::Conflict(
+                    "cannot add work to a terminal workflow task",
+                ));
+            }
+        }
         let previous: Option<Value> = if let Some(id) = id {
             Some(tx.query_opt("SELECT to_jsonb(w) FROM task_work_logs w WHERE id=$1 AND task_id=$2 AND actor_id=$3 AND removed_at IS NULL FOR UPDATE",&[&id,&task,&ctx.actor_id()]).map_err(PlatformStore::database_error)?.ok_or(PlatformError::NotFound)?.get(0))
         } else {
