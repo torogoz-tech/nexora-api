@@ -52,7 +52,7 @@ The notification worker is built and released independently from this repository
 
 ## Release boundary
 
-This repository is version `0.5.4`, under the ecosystem policy documented in the common Nexora repository. The engine's support is profile- and fixture-specific. A graph enum, schema capability, or API route is not by itself evidence of complete support for every possible source construct. The repository documents those boundaries deliberately.
+This repository is version `0.5.8`, under the ecosystem policy documented in the common Nexora repository. The engine's support is profile- and fixture-specific. A graph enum, schema capability, or API route is not by itself evidence of complete support for every possible source construct. The repository documents those boundaries deliberately.
 
 ## Container build
 
@@ -64,7 +64,7 @@ For a local build, compile the binary and provide its directory as the named Bui
 
 ```bash
 cargo build --release --locked -p nexora-api
-docker build --build-context api-artifact=target/release -t nexora-api:0.5.4 .
+docker build --build-context api-artifact=target/release -t nexora-api:0.5.8 .
 ```
 
 ## License

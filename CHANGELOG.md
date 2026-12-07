@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8
+
+- Allow any authorized active human to record their own hours on open tasks within their task-write scope, regardless of task assignee or role; completed and terminal tasks remain closed to new work logs.
+- Allow an authorized manager or administrator to start a task reserved for them, while keeping unassigned task pickup limited to execution roles.
+- Update API release and OpenAPI metadata to `0.5.8`.
+
 ## 0.5.7
 
 - Extend ready browser sessions to five days with sliding expiry capped at five days; MFA and account setup challenges retain their short expiry.

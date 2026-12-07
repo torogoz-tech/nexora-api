@@ -127,8 +127,8 @@ fn approved_overtime_is_explicit_owned_date_bound_and_cannot_be_overspent() {
 }
 
 #[test]
-#[ignore = "requires PostgreSQL; only execution roles can add hours to open tasks"]
-fn only_developers_and_technical_leads_can_log_hours_and_closed_tasks_reject_new_logs() {
+#[ignore = "requires PostgreSQL; authorized human roles can add hours to open tasks"]
+fn any_authorized_human_role_can_log_hours_on_another_members_open_task() {
     let mut f = TaskPoolFixture::new(false);
     let task = f.create(Some(f.other.actor_id().into()), None);
     let input = TaskWorkLogInput {
@@ -142,12 +142,12 @@ fn only_developers_and_technical_leads_can_log_hours_and_closed_tasks_reject_new
         .store
         .save_task_work_log(&f.developer, &task.id, None, &input, false)
         .expect("developers may record time even when the task is assigned to someone else");
-    assert!(matches!(
-        f.work
-            .store
-            .save_task_work_log(&f.manager, &task.id, None, &input, false),
-        Err(PlatformError::Forbidden)
-    ));
+    let manager_log = f
+        .work
+        .store
+        .save_task_work_log(&f.manager, &task.id, None, &input, false)
+        .expect("managers may record their own time even when the task is assigned elsewhere");
+    assert_eq!(manager_log.actor_id, f.manager.actor_id());
 
     let mut open = f.create(None, None);
     open = f

@@ -1,13 +1,15 @@
 #[path = "support/task_pool_fixture.rs"]
 mod task_pool_fixture;
+#[path = "support/task_test_sql.rs"]
+mod test_sql;
 use nexora_platform::*;
 use nexora_platform_store::{PlatformStore, SecretGenerator};
 use std::sync::{Arc, Barrier};
 use task_pool_fixture::TaskPoolFixture;
 
 #[test]
-#[ignore = "requires PostgreSQL; task execution is limited to developers and technical leads"]
-fn managers_cannot_take_execution_tasks() {
+#[ignore = "requires PostgreSQL; managers may start only tasks reserved for them"]
+fn managers_can_take_their_reserved_task_but_not_an_unassigned_task() {
     let mut f = TaskPoolFixture::new(false);
     let task = f.create(None, None);
     let result = f.work.store.take_task(
@@ -20,6 +22,29 @@ fn managers_cannot_take_execution_tasks() {
         None,
     );
     assert!(matches!(result, Err(PlatformError::Forbidden)));
+
+    let mut sql = test_sql::connect(&f.work.config, &f.work.namespace);
+    sql.execute(
+        "UPDATE actor_roles SET role='super_admin' WHERE actor_id=$1",
+        &[&f.manager.actor_id()],
+    )
+    .unwrap();
+    let task = f.create(Some(f.manager.actor_id().into()), None);
+    let taken = f
+        .work
+        .store
+        .take_task(
+            &f.manager,
+            &task.id,
+            &TaskTake {
+                expected_revision: task.revision,
+                workflow_id: None,
+            },
+            None,
+        )
+        .unwrap();
+    assert_eq!(taken.assignee_id.as_deref(), Some(f.manager.actor_id()));
+    assert_eq!(taken.lifecycle, TaskLifecycle::Active);
 }
 
 // These regressions exercise historical rows; new governed behavior has separate coverage.
