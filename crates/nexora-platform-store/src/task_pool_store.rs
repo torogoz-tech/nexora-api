@@ -153,7 +153,17 @@ impl TaskPoolStore {
             return Err(PlatformError::NotFound);
         }
         TaskScopeAuthority::assignee(&mut tx, before.project_id.as_deref(), ctx.actor_id())?;
-        tx.query_opt("SELECT actor_id FROM actor_roles WHERE actor_id=$1 AND role IN ('developer','technical_lead') FOR SHARE",&[&ctx.actor_id()]).map_err(PlatformStore::database_error)?.ok_or(PlatformError::Forbidden)?;
+        let execution_role = tx
+            .query_opt(
+                "SELECT actor_id FROM actor_roles WHERE actor_id=$1 AND role IN ('developer','technical_lead') FOR SHARE",
+                &[&ctx.actor_id()],
+            )
+            .map_err(PlatformStore::database_error)?
+            .is_some();
+        let owns_reservation = before.assignee_id.as_deref() == Some(ctx.actor_id());
+        if !execution_role && !owns_reservation {
+            return Err(PlatformError::Forbidden);
+        }
         if let Some(value) = ReceiptWriter::read(
             &mut tx,
             &store.namespace,

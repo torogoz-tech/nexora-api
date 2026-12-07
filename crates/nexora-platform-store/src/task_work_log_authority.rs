@@ -21,7 +21,7 @@ impl TaskWorkLogAuthority {
         let task: WorkTask = PlatformStore::decode(value)?;
         TaskScopeAuthority::require(tx, ctx, Capability::TasksWrite, task.project_id.as_deref())?;
         tx.query_opt(
-            "SELECT r.actor_id FROM actor_roles r JOIN actors a ON a.id=r.actor_id WHERE r.actor_id=$1 AND a.active AND a.kind='human' AND r.role IN ('developer','technical_lead') FOR SHARE OF r,a",
+            "SELECT id FROM actors WHERE id=$1 AND active AND kind='human' FOR SHARE",
             &[&ctx.actor_id()],
         )
         .map_err(PlatformStore::database_error)?
