@@ -72,6 +72,12 @@ fn requests_isolate_ownership_technical_data_and_mcp_credentials() {
         f.store.service_requests(&supervisor, "", "", 1).unwrap()["total"],
         1
     );
+    let ordered = f
+        .store
+        .service_requests_ordered_with_archive(&a, "", "", "", "", "", 1, Some("asc"), false)
+        .unwrap();
+    assert_eq!(ordered["items"].as_array().unwrap().len(), 1);
+    assert_eq!(ordered["total"], 1);
     assert!(matches!(
         f.store.service_request(&b, id),
         Err(PlatformError::NotFound)

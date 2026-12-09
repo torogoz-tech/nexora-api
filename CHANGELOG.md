@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.9
+
+- Qualify service-request list filters with the `service_requests` alias to prevent ambiguous `archived` columns in PostgreSQL.
+- Update API release and OpenAPI metadata to `0.5.9`.
+
 ## 0.5.8
 
 - Allow any authorized active human to record their own hours on open tasks within their task-write scope, regardless of task assignee or role; completed and terminal tasks remain closed to new work logs.
